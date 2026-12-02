@@ -9,8 +9,10 @@ import {
   cadastraVeiculoAPI,
 } from "../../../servicos/VeiculoServico";
 import { getClientesAPI } from "../../../servicos/ClienteServico";
+import { useAuth } from "../../../seguranca/Autenticacao";
 
 function Veiculo() {
+  const { isAdmin } = useAuth();
   const [alerta, setAlerta] = useState({ status: "", message: "" });
   const [listaObjetos, setListaObjetos] = useState([]);
   const [listaClientes, setListaClientes] = useState([]);
@@ -33,6 +35,13 @@ function Veiculo() {
   };
 
   const remover = async (id) => {
+    if (!isAdmin()) {
+      setAlerta({
+        status: "error",
+        message: "Somente administradores podem remover registros.",
+      });
+      return;
+    }
     if (window.confirm("Deseja remover este veículo?")) {
       let retornoAPI = await deleteVeiculoPorIdAPI(id);
       setAlerta({ status: retornoAPI.status, message: retornoAPI.message });

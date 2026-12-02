@@ -5,11 +5,18 @@ const {
   updateCliente,
   deleteCliente,
 } = require("../controllers/clienteController");
+const { verificaJWT, verificaAdmin } = require("../controllers/segurancaController");
 
 const rotasClientes = new Router();
 
-rotasClientes.route("/clientes").get(getClientes).post(addCliente);
+rotasClientes
+  .route("/clientes")
+  .get(verificaJWT, getClientes)
+  .post(verificaJWT, addCliente);
 
-rotasClientes.route("/clientes/:id").put(updateCliente).delete(deleteCliente);
+rotasClientes
+  .route("/clientes/:id")
+  .put(verificaJWT, updateCliente)
+  .delete(verificaJWT, verificaAdmin, deleteCliente);
 
 module.exports = rotasClientes;

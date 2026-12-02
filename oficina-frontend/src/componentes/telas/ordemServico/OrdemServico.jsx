@@ -9,8 +9,10 @@ import {
   cadastraOrdemServicoAPI,
 } from "../../../servicos/OrdemServicoServico";
 import { getVeiculosAPI } from "../../../servicos/VeiculoServico";
+import { useAuth } from "../../../seguranca/Autenticacao";
 
 function OrdemServico() {
+  const { isAdmin } = useAuth();
   const [alerta, setAlerta] = useState({ status: "", message: "" });
   const [listaObjetos, setListaObjetos] = useState([]);
   const [listaVeiculos, setListaVeiculos] = useState([]);
@@ -34,6 +36,13 @@ function OrdemServico() {
   };
 
   const remover = async (id) => {
+    if (!isAdmin()) {
+      setAlerta({
+        status: "error",
+        message: "Somente administradores podem remover registros.",
+      });
+      return;
+    }
     if (window.confirm("Deseja remover esta ordem de serviço?")) {
       let retornoAPI = await deleteOrdemServicoPorIdAPI(id);
       setAlerta({ status: retornoAPI.status, message: retornoAPI.message });

@@ -1,45 +1,25 @@
+import { apiFetch } from "./ApiFetch";
+
 export const getClientesAPI = async () => {
-  const response = await fetch(
-    `${process.env.REACT_APP_ENDERECO_API}/clientes`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-  return await response.json();
+  const { ok, data } = await apiFetch("/clientes", { method: "GET" });
+  return ok && Array.isArray(data) ? data : [];
 };
 
 export const getClientePorIdAPI = async (id) => {
-  const response = await fetch(
-    `${process.env.REACT_APP_ENDERECO_API}/clientes/${id}`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-  return await response.json();
+  const { data } = await apiFetch(`/clientes/${id}`, { method: "GET" });
+  return data;
 };
 
 export const deleteClientePorIdAPI = async (id) => {
-  const response = await fetch(
-    `${process.env.REACT_APP_ENDERECO_API}/clientes/${id}`,
-    {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-  return await response.json();
+  const { data } = await apiFetch(`/clientes/${id}`, { method: "DELETE" });
+  return data;
 };
 
 export const cadastraClienteAPI = async (objeto, metodo) => {
-  const url =
-    metodo === "PUT"
-      ? `${process.env.REACT_APP_ENDERECO_API}/clientes/${objeto.id}`
-      : `${process.env.REACT_APP_ENDERECO_API}/clientes`;
-  const response = await fetch(url, {
+  const endpoint = metodo === "PUT" ? `/clientes/${objeto.id}` : "/clientes";
+  const { data } = await apiFetch(endpoint, {
     method: metodo,
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(objeto),
   });
-  return await response.json();
+  return data;
 };

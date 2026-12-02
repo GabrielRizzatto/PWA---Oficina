@@ -8,8 +8,10 @@ import {
   deleteClientePorIdAPI,
   cadastraClienteAPI,
 } from "../../../servicos/ClienteServico";
+import { useAuth } from "../../../seguranca/Autenticacao";
 
 function Cliente() {
+  const { isAdmin } = useAuth();
   const [alerta, setAlerta] = useState({ status: "", message: "" });
   const [listaObjetos, setListaObjetos] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -24,6 +26,13 @@ function Cliente() {
   };
 
   const remover = async (id) => {
+    if (!isAdmin()) {
+      setAlerta({
+        status: "error",
+        message: "Somente administradores podem remover registros.",
+      });
+      return;
+    }
     if (
       window.confirm(
         "Deseja remover este cliente? Lembre-se que ele não pode ter veículos vinculados.",

@@ -11,24 +11,35 @@ model Cliente {
   id       Int       @id @default(autoincrement())
   nome     String
   contato  String
-  veiculos Veiculo[] 
+  veiculos Veiculo[]
 }
 
 model Veiculo {
-  id        Int             @id @default(autoincrement())
-  placa     String          @unique
+  id        Int            @id @default(autoincrement())
+  placa     String         @unique
   marca     String
   modelo    String
-  clienteId Int             
-  cliente   Cliente         @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  clienteId Int
+  cliente   Cliente        @relation(fields: [clienteId], references: [id], onDelete: Cascade)
   ordens    OrdemServico[]
 }
 
 model OrdemServico {
-  id                Int      @id @default(autoincrement())
+  id                Int          @id @default(autoincrement())
   descricaoProblema String
-  statusReparacao   String   @default("Pendente")
-  dataEntrada       DateTime @default(now())
-  veiculoId         Int      
-  veiculo           Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+  statusReparacao   String       @default("Pendente")
+  dataEntrada       DateTime     @default(now())
+  veiculoId         Int
+  veiculo           Veiculo      @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+  funcionarioCpf    String?
+  funcionario       Funcionario? @relation(fields: [funcionarioCpf], references: [cpf], onDelete: Cascade)
+}
+
+model Funcionario {
+  cpf      String         @id
+  tipo     String
+  telefone String
+  nome     String
+  senha    String
+  ordens   OrdemServico[]
 }

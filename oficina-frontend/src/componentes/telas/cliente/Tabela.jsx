@@ -3,10 +3,12 @@ import ClienteContext from "./ClienteContext";
 import Alerta from "../../comuns/Alerta";
 import Table from "react-bootstrap/Table";
 import { Button } from "react-bootstrap";
+import { useAuth } from "../../../seguranca/Autenticacao";
 
 function Tabela() {
   const { alerta, listaObjetos, remover, novoObjeto, editarObjeto } =
     useContext(ClienteContext);
+  const { isAdmin } = useAuth();
 
   return (
     <div style={{ padding: "20px" }}>
@@ -37,9 +39,11 @@ function Tabela() {
                   >
                     <i className="bi bi-pencil-square"></i>
                   </Button>
-                  <Button variant="danger" onClick={() => remover(objeto.id)}>
-                    <i className="bi bi-trash"></i>
-                  </Button>
+                  {isAdmin() && (
+                    <Button variant="danger" onClick={() => remover(objeto.id)}>
+                      <i className="bi bi-trash"></i>
+                    </Button>
+                  )}
                 </td>
                 <td>{objeto.id}</td>
                 <td>{objeto.nome}</td>

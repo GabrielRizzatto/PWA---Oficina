@@ -1,48 +1,27 @@
+import { apiFetch } from "./ApiFetch";
+
 export const getVeiculosAPI = async () => {
-  const response = await fetch(
-    `${process.env.REACT_APP_ENDERECO_API}/veiculos`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-  return await response.json();
+  const { ok, data } = await apiFetch("/veiculos", { method: "GET" });
+  return ok && Array.isArray(data) ? data : [];
 };
 
 export const getVeiculoPorIdAPI = async (id) => {
-  const response = await fetch(
-    `${process.env.REACT_APP_ENDERECO_API}/veiculos/${id}`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-  return await response.json();
+  const { data } = await apiFetch(`/veiculos/${id}`, { method: "GET" });
+  return data;
 };
 
 export const deleteVeiculoPorIdAPI = async (id) => {
-  const response = await fetch(
-    `${process.env.REACT_APP_ENDERECO_API}/veiculos/${id}`,
-    {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    },
-  );
-  return await response.json();
+  const { data } = await apiFetch(`/veiculos/${id}`, { method: "DELETE" });
+  return data;
 };
 
 export const cadastraVeiculoAPI = async (objeto, metodo) => {
-  const url =
-    metodo === "PUT"
-      ? `${process.env.REACT_APP_ENDERECO_API}/veiculos/${objeto.id}`
-      : `${process.env.REACT_APP_ENDERECO_API}/veiculos`;
-
+  const endpoint = metodo === "PUT" ? `/veiculos/${objeto.id}` : "/veiculos";
   const payload = { ...objeto, clienteId: parseInt(objeto.clienteId) };
 
-  const response = await fetch(url, {
+  const { data } = await apiFetch(endpoint, {
     method: metodo,
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  return await response.json();
+  return data;
 };
