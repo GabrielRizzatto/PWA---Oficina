@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ClienteContext from "./ClienteContext";
 import Tabela from "./Tabela";
 import Formulario from "./Formulario";
@@ -8,21 +9,32 @@ import {
   deleteClientePorIdAPI,
   cadastraClienteAPI,
 } from "../../../servicos/ClienteServico";
-import { useAuth } from "../../../seguranca/Autenticacao";
+import { isAdmin, logout } from "../../../seguranca/Autenticacao";
+import WithAuth from "../../../seguranca/WithAuth";
 
 function Cliente() {
-  const { isAdmin } = useAuth();
   const [alerta, setAlerta] = useState({ status: "", message: "" });
   const [listaObjetos, setListaObjetos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [editar, setEditar] = useState(false);
   const [exibirForm, setExibirForm] = useState(false);
   const [objeto, setObjeto] = useState({ id: "", nome: "", contato: "" });
+  const navigate = useNavigate();
 
   const recuperaClientes = async () => {
-    setCarregando(true);
-    setListaObjetos(await getClientesAPI());
-    setCarregando(false);
+    try {
+      setCarregando(true);
+      const dados = await getClientesAPI();
+      if (dados?.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
+      setListaObjetos(Array.isArray(dados) ? dados : []);
+      setCarregando(false);
+    } catch (err) {
+      navigate("/login");
+    }
   };
 
   const remover = async (id) => {
@@ -38,9 +50,13 @@ function Cliente() {
         "Deseja remover este cliente? Lembre-se que ele não pode ter veículos vinculados.",
       )
     ) {
-      let retornoAPI = await deleteClientePorIdAPI(id);
-      setAlerta({ status: retornoAPI.status, message: retornoAPI.message });
-      recuperaClientes();
+      try {
+        let retornoAPI = await deleteClientePorIdAPI(id);
+        setAlerta({ status: retornoAPI.status, message: retornoAPI.message });
+        recuperaClientes();
+      } catch (err) {
+        navigate("/login");
+      }
     }
   };
 
@@ -66,6 +82,11 @@ function Cliente() {
     const metodo = editar ? "PUT" : "POST";
     try {
       let retornoAPI = await cadastraClienteAPI(objeto, metodo);
+      if (retornoAPI.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
       if (retornoAPI.status === "error") {
         setAlerta({ status: "error", message: retornoAPI.message });
       } else {
@@ -75,10 +96,10 @@ function Cliente() {
           setEditar(true);
         }
       }
+      recuperaClientes();
     } catch (err) {
-      console.error(err.message);
+      navigate("/login");
     }
-    recuperaClientes();
   };
 
   const handleChange = (e) => {
@@ -89,6 +110,7 @@ function Cliente() {
 
   useEffect(() => {
     recuperaClientes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -114,4 +136,4 @@ function Cliente() {
   );
 }
 
-export default Cliente;
+export default WithAuth(Cliente);

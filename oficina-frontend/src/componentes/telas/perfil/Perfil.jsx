@@ -1,19 +1,14 @@
 import { useState, useEffect } from "react";
-import Container from "react-bootstrap/Container";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
-import Card from "react-bootstrap/Card";
-import Form from "react-bootstrap/Form";
-import Button from "react-bootstrap/Button";
-import Alert from "react-bootstrap/Alert";
-import Badge from "react-bootstrap/Badge";
-import CampoEntrada from "../../comuns/CampoEntrada";
+import { useNavigate } from "react-router-dom";
 import Carregando from "../../comuns/Carregando";
+import Alerta from "../../comuns/Alerta";
+import CampoEntrada from "../../comuns/CampoEntrada";
 import {
   getPerfilAPI,
   updatePerfilAPI,
 } from "../../../servicos/SegurancaServico";
-import { useAuth, isAdminTipo } from "../../../seguranca/Autenticacao";
+import { gravaAutenticacao, logout } from "../../../seguranca/Autenticacao";
+import WithAuth from "../../../seguranca/WithAuth";
 
 function Perfil() {
   const [perfil, setPerfil] = useState({
@@ -25,16 +20,19 @@ function Perfil() {
     confirmarSenha: "",
   });
   const [carregando, setCarregando] = useState(true);
-  const [salvando, setSalvando] = useState(false);
   const [alerta, setAlerta] = useState({ status: "", message: "" });
-
-  const { atualizarSessao } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const carregarPerfil = async () => {
       setCarregando(true);
       try {
         const dados = await getPerfilAPI();
+        if (dados.auth === false) {
+          logout();
+          navigate("/login");
+          return;
+        }
         if (dados.status === "error") {
           setAlerta({ status: "error", message: dados.message });
         } else {
@@ -48,16 +46,13 @@ function Perfil() {
           });
         }
       } catch (err) {
-        setAlerta({
-          status: "error",
-          message: "Erro ao carregar dados do perfil: " + err.message,
-        });
+        navigate("/login");
       } finally {
         setCarregando(false);
       }
     };
     carregarPerfil();
-  }, []);
+  }, [navigate]);
 
   const handleChange = (e) => {
     setPerfil({ ...perfil, [e.target.name]: e.target.value });
@@ -65,7 +60,6 @@ function Perfil() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setAlerta({ status: "", message: "" });
 
     if (perfil.senha && perfil.senha !== perfil.confirmarSenha) {
       setAlerta({
@@ -75,7 +69,6 @@ function Perfil() {
       return;
     }
 
-    setSalvando(true);
     try {
       const payload = {
         nome: perfil.nome,
@@ -86,10 +79,21 @@ function Perfil() {
       }
 
       const retorno = await updatePerfilAPI(payload);
+      if (retorno.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
       if (retorno.status === "error") {
         setAlerta({ status: "error", message: retorno.message });
       } else {
-        atualizarSessao(retorno);
+        if (retorno.token) {
+          gravaAutenticacao({
+            auth: true,
+            token: retorno.token,
+            funcionario: retorno.funcionario,
+          });
+        }
         setPerfil((prev) => ({
           ...prev,
           nome: retorno.funcionario?.nome ?? prev.nome,
@@ -103,123 +107,106 @@ function Perfil() {
         });
       }
     } catch (err) {
-      setAlerta({
-        status: "error",
-        message: "Erro ao atualizar perfil: " + err.message,
-      });
-    } finally {
-      setSalvando(false);
+      navigate("/login");
     }
   };
 
+  const tipoDescricao =
+    String(perfil.tipo).toLowerCase() === "admin" ||
+    String(perfil.tipo).toLowerCase() === "administrador"
+      ? "Administrador"
+      : "Funcionário (Padrão)";
+
   return (
     <Carregando carregando={carregando}>
-      <Container className="mt-4 mb-4">
-        <Row className="justify-content-center">
-          <Col xs={12} md={7} lg={6}>
-            <Card className="shadow-sm">
-              <Card.Body className="p-4">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h2 className="mb-0">
-                    <i className="bi bi-person-circle me-2"></i>Meus Dados
-                  </h2>
-                  <Badge bg={isAdminTipo(perfil.tipo) ? "danger" : "secondary"}>
-                    {isAdminTipo(perfil.tipo)
-                      ? "Administrador"
-                      : "Funcionário"}
-                  </Badge>
-                </div>
+      <div className="container mt-4 mb-4">
+        <div className="row justify-content-center">
+          <div className="col-12 col-md-6">
+            <Alerta alerta={alerta} />
+            <form onSubmit={handleSubmit}>
+              <h1 className="h3 mb-3 fw-normal">Meus Dados</h1>
 
-                {alerta.message && (
-                  <Alert
-                    variant={alerta.status === "error" ? "danger" : "success"}
-                  >
-                    {alerta.message}
-                  </Alert>
-                )}
+              <CampoEntrada
+                id="txtCpfPerfil"
+                name="cpf"
+                label="CPF"
+                tipo="text"
+                value={perfil.cpf}
+                onchange={handleChange}
+                readonly={true}
+              />
 
-                <Form onSubmit={handleSubmit}>
-                  <CampoEntrada
-                    id="txtCpfPerfil"
-                    name="cpf"
-                    label="CPF"
-                    tipo="text"
-                    value={perfil.cpf}
-                    onchange={handleChange}
-                    readonly={true}
-                  />
+              <CampoEntrada
+                id="txtTipoPerfil"
+                name="tipo"
+                label="Tipo de Usuário"
+                tipo="text"
+                value={tipoDescricao}
+                onchange={handleChange}
+                readonly={true}
+              />
 
-                  <CampoEntrada
-                    id="txtTipoPerfil"
-                    name="tipo"
-                    label="Tipo de Usuário"
-                    tipo="text"
-                    value={
-                      isAdminTipo(perfil.tipo)
-                        ? "Administrador"
-                        : "Funcionário (Padrão)"
-                    }
-                    onchange={handleChange}
-                    readonly={true}
-                  />
+              <CampoEntrada
+                id="txtNomePerfil"
+                name="nome"
+                label="Nome"
+                tipo="text"
+                value={perfil.nome}
+                onchange={handleChange}
+                msgvalido="Nome OK"
+                msginvalido="Informe o nome"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={60}
+              />
 
-                  <CampoEntrada
-                    id="txtNomePerfil"
-                    name="nome"
-                    label="Nome"
-                    tipo="text"
-                    value={perfil.nome}
-                    onchange={handleChange}
-                    requerido={true}
-                    maxCaracteres={60}
-                  />
+              <CampoEntrada
+                id="txtTelefonePerfil"
+                name="telefone"
+                label="Telefone"
+                tipo="text"
+                value={perfil.telefone}
+                onchange={handleChange}
+                msgvalido="Telefone OK"
+                msginvalido="Informe o telefone"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={20}
+              />
 
-                  <CampoEntrada
-                    id="txtTelefonePerfil"
-                    name="telefone"
-                    label="Telefone"
-                    tipo="text"
-                    value={perfil.telefone}
-                    onchange={handleChange}
-                    requerido={true}
-                    maxCaracteres={20}
-                  />
+              <CampoEntrada
+                id="txtSenhaPerfil"
+                name="senha"
+                label="Nova Senha (opcional)"
+                tipo="password"
+                value={perfil.senha}
+                onchange={handleChange}
+                requerido={false}
+                readonly={false}
+                maxCaracteres={40}
+              />
 
-                  <CampoEntrada
-                    id="txtSenhaPerfil"
-                    name="senha"
-                    label="Nova Senha (opcional)"
-                    tipo="password"
-                    value={perfil.senha}
-                    onchange={handleChange}
-                    requerido={false}
-                    maxCaracteres={50}
-                  />
+              <CampoEntrada
+                id="txtConfirmarSenhaPerfil"
+                name="confirmarSenha"
+                label="Confirmar Nova Senha"
+                tipo="password"
+                value={perfil.confirmarSenha}
+                onchange={handleChange}
+                requerido={false}
+                readonly={false}
+                maxCaracteres={40}
+              />
 
-                  <CampoEntrada
-                    id="txtConfirmarSenhaPerfil"
-                    name="confirmarSenha"
-                    label="Confirmar Nova Senha"
-                    tipo="password"
-                    value={perfil.confirmarSenha}
-                    onchange={handleChange}
-                    requerido={false}
-                    maxCaracteres={50}
-                  />
-
-                  <div className="d-grid gap-2 mt-3">
-                    <Button variant="success" type="submit" disabled={salvando}>
-                      {salvando ? "Salvando..." : "Salvar Alterações"}
-                    </Button>
-                  </div>
-                </Form>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
+              <button className="w-100 btn btn-lg btn-success" type="submit">
+                Salvar Alterações
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
     </Carregando>
   );
 }
 
-export default Perfil;
+export default WithAuth(Perfil);

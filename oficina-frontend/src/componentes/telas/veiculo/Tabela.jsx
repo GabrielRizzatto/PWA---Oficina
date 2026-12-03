@@ -3,12 +3,11 @@ import VeiculoContext from "./VeiculoContext";
 import Alerta from "../../comuns/Alerta";
 import Table from "react-bootstrap/Table";
 import { Button } from "react-bootstrap";
-import { useAuth } from "../../../seguranca/Autenticacao";
+import { isAdmin } from "../../../seguranca/Autenticacao";
 
 function Tabela() {
   const { alerta, listaObjetos, remover, novoObjeto, editarObjeto } =
     useContext(VeiculoContext);
-  const { isAdmin } = useAuth();
 
   return (
     <div style={{ padding: "20px" }}>

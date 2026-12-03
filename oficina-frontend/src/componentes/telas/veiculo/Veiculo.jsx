@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import VeiculoContext from "./VeiculoContext";
 import Tabela from "./Tabela";
 import Formulario from "./Formulario";
@@ -9,10 +10,10 @@ import {
   cadastraVeiculoAPI,
 } from "../../../servicos/VeiculoServico";
 import { getClientesAPI } from "../../../servicos/ClienteServico";
-import { useAuth } from "../../../seguranca/Autenticacao";
+import { isAdmin, logout } from "../../../seguranca/Autenticacao";
+import WithAuth from "../../../seguranca/WithAuth";
 
 function Veiculo() {
-  const { isAdmin } = useAuth();
   const [alerta, setAlerta] = useState({ status: "", message: "" });
   const [listaObjetos, setListaObjetos] = useState([]);
   const [listaClientes, setListaClientes] = useState([]);
@@ -26,12 +27,24 @@ function Veiculo() {
     modelo: "",
     clienteId: "",
   });
+  const navigate = useNavigate();
 
   const recuperaVeiculos = async () => {
-    setCarregando(true);
-    setListaObjetos(await getVeiculosAPI());
-    setListaClientes(await getClientesAPI());
-    setCarregando(false);
+    try {
+      setCarregando(true);
+      const veiculos = await getVeiculosAPI();
+      const clientes = await getClientesAPI();
+      if (veiculos?.auth === false || clientes?.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
+      setListaObjetos(Array.isArray(veiculos) ? veiculos : []);
+      setListaClientes(Array.isArray(clientes) ? clientes : []);
+      setCarregando(false);
+    } catch (err) {
+      navigate("/login");
+    }
   };
 
   const remover = async (id) => {
@@ -43,9 +56,13 @@ function Veiculo() {
       return;
     }
     if (window.confirm("Deseja remover este veículo?")) {
-      let retornoAPI = await deleteVeiculoPorIdAPI(id);
-      setAlerta({ status: retornoAPI.status, message: retornoAPI.message });
-      recuperaVeiculos();
+      try {
+        let retornoAPI = await deleteVeiculoPorIdAPI(id);
+        setAlerta({ status: retornoAPI.status, message: retornoAPI.message });
+        recuperaVeiculos();
+      } catch (err) {
+        navigate("/login");
+      }
     }
   };
 
@@ -71,6 +88,11 @@ function Veiculo() {
     const metodo = editar ? "PUT" : "POST";
     try {
       let retornoAPI = await cadastraVeiculoAPI(objeto, metodo);
+      if (retornoAPI.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
       if (retornoAPI.status === "error") {
         setAlerta({ status: "error", message: retornoAPI.message });
       } else {
@@ -78,10 +100,10 @@ function Veiculo() {
         setObjeto(retornoAPI);
         if (!editar) setEditar(true);
       }
+      recuperaVeiculos();
     } catch (err) {
-      console.error(err.message);
+      navigate("/login");
     }
-    recuperaVeiculos();
   };
 
   const handleChange = (e) => {
@@ -92,6 +114,7 @@ function Veiculo() {
 
   useEffect(() => {
     recuperaVeiculos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -118,4 +141,4 @@ function Veiculo() {
   );
 }
 
-export default Veiculo;
+export default WithAuth(Veiculo);

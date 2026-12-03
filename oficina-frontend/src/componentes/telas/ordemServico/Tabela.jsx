@@ -3,12 +3,11 @@ import OrdemServicoContext from "./OrdemServicoContext";
 import Alerta from "../../comuns/Alerta";
 import Table from "react-bootstrap/Table";
 import { Button, Badge } from "react-bootstrap";
-import { useAuth } from "../../../seguranca/Autenticacao";
+import { isAdmin } from "../../../seguranca/Autenticacao";
 
 function Tabela() {
   const { alerta, listaObjetos, remover, novoObjeto, editarObjeto } =
     useContext(OrdemServicoContext);
-  const { isAdmin } = useAuth();
 
   return (
     <div style={{ padding: "20px" }}>

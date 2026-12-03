@@ -1,34 +1,45 @@
-import { apiFetch } from "./ApiFetch";
+import { getToken } from "../seguranca/Autenticacao";
 
 export const loginAPI = async (credenciais) => {
-  const { data } = await apiFetch("/login", {
+  const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/login`, {
     method: "POST",
-    authRequired: false,
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credenciais),
   });
-  return data;
+  return await response.json();
 };
 
 export const registrarAPI = async (usuario) => {
-  const { data } = await apiFetch("/registrar", {
-    method: "POST",
-    authRequired: false,
-    body: JSON.stringify(usuario),
-  });
-  return data;
+  const response = await fetch(
+    `${process.env.REACT_APP_ENDERECO_API}/registrar`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(usuario),
+    },
+  );
+  return await response.json();
 };
 
 export const getPerfilAPI = async () => {
-  const { data } = await apiFetch("/perfil", {
+  const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/perfil`, {
     method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: getToken(),
+    },
   });
-  return data;
+  return await response.json();
 };
 
 export const updatePerfilAPI = async (dados) => {
-  const { data } = await apiFetch("/perfil", {
+  const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/perfil`, {
     method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: getToken(),
+    },
     body: JSON.stringify(dados),
   });
-  return data;
+  return await response.json();
 };

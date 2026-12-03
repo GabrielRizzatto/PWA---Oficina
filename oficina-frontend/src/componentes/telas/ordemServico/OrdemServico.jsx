@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import OrdemServicoContext from "./OrdemServicoContext";
 import Tabela from "./Tabela";
 import Formulario from "./Formulario";
@@ -9,16 +10,17 @@ import {
   cadastraOrdemServicoAPI,
 } from "../../../servicos/OrdemServicoServico";
 import { getVeiculosAPI } from "../../../servicos/VeiculoServico";
-import { useAuth } from "../../../seguranca/Autenticacao";
+import { isAdmin, logout } from "../../../seguranca/Autenticacao";
+import WithAuth from "../../../seguranca/WithAuth";
 
 function OrdemServico() {
-  const { isAdmin } = useAuth();
   const [alerta, setAlerta] = useState({ status: "", message: "" });
   const [listaObjetos, setListaObjetos] = useState([]);
   const [listaVeiculos, setListaVeiculos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [editar, setEditar] = useState(false);
   const [exibirForm, setExibirForm] = useState(false);
+  const navigate = useNavigate();
 
   // O estado inicial de statusReparacao é "Pendente"
   const [objeto, setObjeto] = useState({
@@ -29,10 +31,21 @@ function OrdemServico() {
   });
 
   const recuperaOrdens = async () => {
-    setCarregando(true);
-    setListaObjetos(await getOrdensServicoAPI());
-    setListaVeiculos(await getVeiculosAPI());
-    setCarregando(false);
+    try {
+      setCarregando(true);
+      const ordens = await getOrdensServicoAPI();
+      const veiculos = await getVeiculosAPI();
+      if (ordens?.auth === false || veiculos?.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
+      setListaObjetos(Array.isArray(ordens) ? ordens : []);
+      setListaVeiculos(Array.isArray(veiculos) ? veiculos : []);
+      setCarregando(false);
+    } catch (err) {
+      navigate("/login");
+    }
   };
 
   const remover = async (id) => {
@@ -44,9 +57,13 @@ function OrdemServico() {
       return;
     }
     if (window.confirm("Deseja remover esta ordem de serviço?")) {
-      let retornoAPI = await deleteOrdemServicoPorIdAPI(id);
-      setAlerta({ status: retornoAPI.status, message: retornoAPI.message });
-      recuperaOrdens();
+      try {
+        let retornoAPI = await deleteOrdemServicoPorIdAPI(id);
+        setAlerta({ status: retornoAPI.status, message: retornoAPI.message });
+        recuperaOrdens();
+      } catch (err) {
+        navigate("/login");
+      }
     }
   };
 
@@ -75,6 +92,11 @@ function OrdemServico() {
     const metodo = editar ? "PUT" : "POST";
     try {
       let retornoAPI = await cadastraOrdemServicoAPI(objeto, metodo);
+      if (retornoAPI.auth === false) {
+        logout();
+        navigate("/login");
+        return;
+      }
       if (retornoAPI.status === "error") {
         setAlerta({ status: "error", message: retornoAPI.message });
       } else {
@@ -85,10 +107,10 @@ function OrdemServico() {
         setObjeto(retornoAPI);
         if (!editar) setEditar(true);
       }
+      recuperaOrdens();
     } catch (err) {
-      console.error(err.message);
+      navigate("/login");
     }
-    recuperaOrdens();
   };
 
   const handleChange = (e) => {
@@ -99,6 +121,7 @@ function OrdemServico() {
 
   useEffect(() => {
     recuperaOrdens();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -125,4 +148,4 @@ function OrdemServico() {
   );
 }
 
-export default OrdemServico;
+export default WithAuth(OrdemServico);

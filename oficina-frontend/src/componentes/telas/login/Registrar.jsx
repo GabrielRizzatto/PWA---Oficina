@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Container from "react-bootstrap/Container";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
-import Card from "react-bootstrap/Card";
-import Form from "react-bootstrap/Form";
-import Button from "react-bootstrap/Button";
-import Alert from "react-bootstrap/Alert";
+import Carregando from "../../comuns/Carregando";
+import Alerta from "../../comuns/Alerta";
 import CampoEntrada from "../../comuns/CampoEntrada";
 import CampoSelect from "../../comuns/CampoSelect";
 import { registrarAPI } from "../../../servicos/SegurancaServico";
@@ -31,7 +26,6 @@ function Registrar() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setAlerta({ status: "", message: "" });
 
     if (form.senha !== form.confirmarSenha) {
       setAlerta({ status: "error", message: "As senhas não coincidem." });
@@ -69,107 +63,111 @@ function Registrar() {
   };
 
   return (
-    <Container className="mt-4 mb-4">
-      <Row className="justify-content-center">
-        <Col xs={12} md={7} lg={6}>
-          <Card className="shadow-sm">
-            <Card.Body className="p-4">
-              <h2 className="text-center mb-4">
-                <i className="bi bi-person-plus me-2"></i>Criar Login
-              </h2>
+    <div className="container mt-4 mb-4">
+      <div className="row justify-content-center">
+        <div className="col-12 col-md-6">
+          <Carregando carregando={carregando}>
+            <Alerta alerta={alerta} />
+            <form onSubmit={handleSubmit}>
+              <h1 className="h3 mb-3 fw-normal">Criar Login</h1>
 
-              {alerta.message && (
-                <Alert
-                  variant={alerta.status === "error" ? "danger" : "success"}
-                >
-                  {alerta.message}
-                </Alert>
-              )}
+              <CampoEntrada
+                id="txtCpfReg"
+                name="cpf"
+                label="CPF"
+                tipo="text"
+                value={form.cpf}
+                onchange={handleChange}
+                msgvalido="CPF OK"
+                msginvalido="Informe o CPF"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={14}
+              />
 
-              <Form onSubmit={handleSubmit}>
-                <CampoEntrada
-                  id="txtCpfReg"
-                  name="cpf"
-                  label="CPF"
-                  tipo="text"
-                  value={form.cpf}
-                  onchange={handleChange}
-                  requerido={true}
-                  maxCaracteres={14}
-                />
+              <CampoEntrada
+                id="txtNomeReg"
+                name="nome"
+                label="Nome completo"
+                tipo="text"
+                value={form.nome}
+                onchange={handleChange}
+                msgvalido="Nome OK"
+                msginvalido="Informe o nome"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={60}
+              />
 
-                <CampoEntrada
-                  id="txtNomeReg"
-                  name="nome"
-                  label="Nome completo"
-                  tipo="text"
-                  value={form.nome}
-                  onchange={handleChange}
-                  requerido={true}
-                  maxCaracteres={60}
-                />
+              <CampoEntrada
+                id="txtTelefoneReg"
+                name="telefone"
+                label="Telefone"
+                tipo="text"
+                value={form.telefone}
+                onchange={handleChange}
+                msgvalido="Telefone OK"
+                msginvalido="Informe o telefone"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={20}
+              />
 
-                <CampoEntrada
-                  id="txtTelefoneReg"
-                  name="telefone"
-                  label="Telefone"
-                  tipo="text"
-                  value={form.telefone}
-                  onchange={handleChange}
-                  requerido={true}
-                  maxCaracteres={20}
-                />
+              <CampoSelect
+                id="selectTipoReg"
+                name="tipo"
+                label="Tipo de Usuário"
+                value={form.tipo}
+                onchange={handleChange}
+                msgvalido="Tipo OK"
+                msginvalido="Selecione o tipo"
+                requerido={true}
+              >
+                <option value="COMUM">Funcionário (Padrão)</option>
+                <option value="ADMIN">Administrador</option>
+              </CampoSelect>
 
-                <CampoSelect
-                  id="selectTipoReg"
-                  name="tipo"
-                  label="Tipo de Usuário"
-                  value={form.tipo}
-                  onchange={handleChange}
-                  requerido={true}
-                >
-                  <option value="COMUM">Funcionário (Padrão)</option>
-                  <option value="ADMIN">Administrador</option>
-                </CampoSelect>
+              <CampoEntrada
+                id="txtSenhaReg"
+                name="senha"
+                label="Senha"
+                tipo="password"
+                value={form.senha}
+                onchange={handleChange}
+                msgvalido="Senha OK"
+                msginvalido="Informe a senha"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={40}
+              />
 
-                <CampoEntrada
-                  id="txtSenhaReg"
-                  name="senha"
-                  label="Senha"
-                  tipo="password"
-                  value={form.senha}
-                  onchange={handleChange}
-                  requerido={true}
-                  maxCaracteres={50}
-                />
+              <CampoEntrada
+                id="txtConfirmarSenhaReg"
+                name="confirmarSenha"
+                label="Confirmar Senha"
+                tipo="password"
+                value={form.confirmarSenha}
+                onchange={handleChange}
+                msgvalido="Confirmação OK"
+                msginvalido="Confirme a senha"
+                requerido={true}
+                readonly={false}
+                maxCaracteres={40}
+              />
 
-                <CampoEntrada
-                  id="txtConfirmarSenhaReg"
-                  name="confirmarSenha"
-                  label="Confirmar Senha"
-                  tipo="password"
-                  value={form.confirmarSenha}
-                  onchange={handleChange}
-                  requerido={true}
-                  maxCaracteres={50}
-                />
+              <button className="w-100 btn btn-lg btn-success" type="submit">
+                Cadastrar
+              </button>
+            </form>
 
-                <div className="d-grid gap-2 mt-3">
-                  <Button variant="success" type="submit" disabled={carregando}>
-                    {carregando ? "Cadastrando..." : "Cadastrar"}
-                  </Button>
-                </div>
-              </Form>
-
-              <div className="text-center mt-3">
-                <span>Já possui conta? </span>
-                <Link to="/login">Fazer login</Link>
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+            <div className="text-center mt-3">
+              <span>Já possui conta? </span>
+              <Link to="/login">Fazer login</Link>
+            </div>
+          </Carregando>
+        </div>
+      </div>
+    </div>
   );
 }
 

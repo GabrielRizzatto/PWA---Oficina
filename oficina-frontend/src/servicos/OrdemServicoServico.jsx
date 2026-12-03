@@ -1,22 +1,44 @@
-import { apiFetch } from "./ApiFetch";
+import { getToken } from "../seguranca/Autenticacao";
 
 export const getOrdensServicoAPI = async () => {
-  const { ok, data } = await apiFetch("/ordens", { method: "GET" });
-  return ok && Array.isArray(data) ? data : [];
+  const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/ordens`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: getToken(),
+    },
+  });
+  return await response.json();
 };
 
 export const deleteOrdemServicoPorIdAPI = async (id) => {
-  const { data } = await apiFetch(`/ordens/${id}`, { method: "DELETE" });
-  return data;
+  const response = await fetch(
+    `${process.env.REACT_APP_ENDERECO_API}/ordens/${id}`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: getToken(),
+      },
+    },
+  );
+  return await response.json();
 };
 
 export const cadastraOrdemServicoAPI = async (objeto, metodo) => {
-  const endpoint = metodo === "PUT" ? `/ordens/${objeto.id}` : "/ordens";
+  const url =
+    metodo === "PUT"
+      ? `${process.env.REACT_APP_ENDERECO_API}/ordens/${objeto.id}`
+      : `${process.env.REACT_APP_ENDERECO_API}/ordens`;
   const payload = { ...objeto, veiculoId: parseInt(objeto.veiculoId) };
 
-  const { data } = await apiFetch(endpoint, {
+  const response = await fetch(url, {
     method: metodo,
+    headers: {
+      "Content-Type": "application/json",
+      authorization: getToken(),
+    },
     body: JSON.stringify(payload),
   });
-  return data;
+  return await response.json();
 };
