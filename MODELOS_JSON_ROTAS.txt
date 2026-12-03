@@ -1,0 +1,128 @@
+--------------------------------------------------------------------------------
+1. SEGURANÇA / AUTENTICAÇÃO
+--------------------------------------------------------------------------------
+
+[POST] {{baseUrl}}/registrar
+Auth: Pública
+Body (JSON):
+{
+  "cpf": "11111111111",
+  "nome": "Nome do Funcionário",
+  "telefone": "54999990001",
+  "tipo": "COMUM",
+  "senha": "123"
+}
+* Valores aceitos para "tipo": "COMUM" ou "ADMIN"
+
+[POST] {{baseUrl}}/login
+Auth: Pública
+Body (JSON):
+{
+  "cpf": "11111111111",
+  "senha": "123"
+}
+
+[GET] {{baseUrl}}/perfil
+Auth: JWT obrigatório (Header authorization)
+Body: Não envia body
+
+[PUT] {{baseUrl}}/perfil
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "nome": "Novo Nome",
+  "telefone": "54988887777",
+  "senha": "456"
+}
+* O campo "senha" é opcional (se omitido ou vazio, mantém a senha atual)
+
+--------------------------------------------------------------------------------
+2. CLIENTES
+--------------------------------------------------------------------------------
+
+[GET] {{baseUrl}}/clientes
+Auth: JWT obrigatório (Header authorization)
+Body: Não envia body
+
+[POST] {{baseUrl}}/clientes
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "nome": "Carlos Silva",
+  "contato": "54991234567"
+}
+
+[PUT] {{baseUrl}}/clientes/:id
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "nome": "Carlos Silva Junior",
+  "contato": "54991239999"
+}
+
+[DELETE] {{baseUrl}}/clientes/:id
+Auth: JWT + ADMIN obrigatório (Header authorization)
+Body: Não envia body
+
+--------------------------------------------------------------------------------
+3. VEÍCULOS
+--------------------------------------------------------------------------------
+
+[GET] {{baseUrl}}/veiculos
+Auth: JWT obrigatório (Header authorization)
+Body: Não envia body
+
+[POST] {{baseUrl}}/veiculos
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "placa": "ABC1D23",
+  "marca": "Volkswagen",
+  "modelo": "Gol",
+  "clienteId": 1
+}
+
+[PUT] {{baseUrl}}/veiculos/:id
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "placa": "ABC1D23",
+  "marca": "Volkswagen",
+  "modelo": "Polo",
+  "clienteId": 1
+}
+
+[DELETE] {{baseUrl}}/veiculos/:id
+Auth: JWT + ADMIN obrigatório (Header authorization)
+Body: Não envia body
+
+--------------------------------------------------------------------------------
+4. ORDENS DE SERVIÇO
+--------------------------------------------------------------------------------
+
+[GET] {{baseUrl}}/ordens
+Auth: JWT obrigatório (Header authorization)
+Body: Não envia body
+
+[POST] {{baseUrl}}/ordens
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "descricaoProblema": "Barulho na suspensão dianteira",
+  "veiculoId": 1
+}
+* O status inicial é definido automaticamente como "Pendente"
+
+[PUT] {{baseUrl}}/ordens/:id
+Auth: JWT obrigatório (Header authorization)
+Body (JSON):
+{
+  "descricaoProblema": "Troca do amortecedor dianteiro",
+  "statusReparacao": "Em Andamento",
+  "veiculoId": 1
+}
+* Valores usados para "statusReparacao": "Pendente", "Em Andamento", "Concluído"
+
+[DELETE] {{baseUrl}}/ordens/:id
+Auth: JWT + ADMIN obrigatório (Header authorization)
+Body: Não envia body
